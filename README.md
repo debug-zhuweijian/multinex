@@ -1,3 +1,17 @@
+# Multinex 低光图像增强与局部高光保护
+
+**[课程报告 · report.md](report.md)**　｜　[Agent 相关进展综述](related_work.md)　｜　[Agent 源码](agent/)　｜　[逐图数据](course/metrics.csv)
+
+![模拟侧光下的输入、原始 Multinex-Nano、局部保护和参考图，第二排为杯沿细节](course/coffee.png)
+
+图中白瓷杯沿与木纹在增强后容易发白。局部保护用三个颜色通道共同允许的修正幅度限制高光。对 3 幅照片合成的 9 组非均匀照明输入，平均 PSNR 从 14.05 提高到 16.60 dB；另外 3 组均匀暗光输入的输出与原始模型逐像素一致。
+
+按[安装说明](report.md#41-conda-环境)准备环境后，在仓库根目录运行 `python evaluate.py`。单图处理使用 `python enhance.py photo.jpg`，两种结果均保存在 `results/`。
+
+让支持本地工具的语言模型读取 [Agent 任务定义](agent/SKILL.md)，即可从低光照片中的失败案例出发检索论文、追查相近机制并生成综述。直接运行 `python agent/search.py --assess course/metrics.csv` 可离线查看五种改法的筛选依据。
+
+---
+
 <div align="center">
 <p align="center"> <img src="assets/Multinex_logo.png" width="100px"> </p>
 
