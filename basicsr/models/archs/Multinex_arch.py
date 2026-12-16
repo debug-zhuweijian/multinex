@@ -177,6 +177,8 @@ class IlluminationExtractor(nn.Module):
 
         if self.use.get("mean", False):
             maps.append((R + G + Bc) / 3.0)
+        # 式 (4)–(8)：LOL-v2 配置按亮度、最大值、明度、L2 范数的顺序拼接。
+        # mean 和 ycgco 两个可选项在这两份配置中均关闭。
         if self.use.get("rec709", False):
             maps.append((x * self.w_rec709).sum(dim=1, keepdim=True))
         if self.use.get("vmax", False):
@@ -241,6 +243,7 @@ class MSEFBlock(nn.Module):
         self.se_attn = SEBlock(ch, reduction_ratio)
 
     def forward(self, x):
+        # 式 (15) 的 MSEF：在归一化特征上相乘局部卷积和全局通道响应。
         x_norm = self.layer_norm(x)
         x1 = self.depthwise_conv(x_norm)
         x2 = self.se_attn(x_norm)
@@ -304,7 +307,7 @@ class ChrominanceExtractor(nn.Module):
             maps.append((x * self.yuv_U).sum(1, keepdim=True))  # U
             maps.append((x * self.yuv_V).sum(1, keepdim=True))  # V
 
-        # YCbCr Cb, Cr (linear forms)
+        # 式 (9)–(11)：色差 Cb、Cr 保留正负号，系数见上述固定矩阵。
         if self.use.get('ycbcr_cbcr', False):
             maps.append((x * self.ycbcr_Cb).sum(1, keepdim=True))  # Cb
             maps.append((x * self.ycbcr_Cr).sum(1, keepdim=True))  # Cr
@@ -314,13 +317,13 @@ class ChrominanceExtractor(nn.Module):
             maps.append((x * self.opp_O1).sum(1, keepdim=True))    # O1
             maps.append((x * self.opp_O2).sum(1, keepdim=True))    # O2
 
-        # Chromaticity r,g
+        # 式 (12)–(13)：用总通道强度归一化。源码对分母设置下界。
         if self.use.get('chroma_rg', False):
             denom = (R + G + Bc).clamp_min(self.eps)
             maps.append(R / denom)  # r
             maps.append(G / denom)  # g
 
-        # HSV Saturation S = 1 - min/max
+        # 式 (14)：饱和度等于通道极差除以最大值，黑像素用 eps 保护。
         if self.use.get('hsv_s', False):
             mx = torch.maximum(R, torch.maximum(G, Bc))
             mn = torch.minimum(R, torch.minimum(G, Bc))
@@ -438,6 +441,7 @@ class Multinex(nn.Module):
             self._fit_param_budget(target_params, in_ch, out_ch)
 
     def _make_block(self, c_in, c_out):
+        # 式 (15)：完整版的深度可分离卷积前后各有一个 MSEF。
         if self.use_depthwise:
             return nn.Sequential(
                 MSEFBlock(c_in, self.reduction_ratio),
@@ -522,7 +526,7 @@ class Multinex(nn.Module):
         B, Cin, H, W = x.shape
         rgb_in = x
 
-        # Stacks
+        # 式 (3)：同一输入分别构造亮度引导栈 S_L 和反射引导栈 S_R。
         L_stack = self.illum_extractor(x)   # (B,K_L,H,W) or (B,0,.,.)
         if L_stack.shape[1] == 0:
             L_stack = x.new_zeros(B,1,H,W)
@@ -530,13 +534,15 @@ class Multinex(nn.Module):
         if C_stack.shape[1] == 0:
             C_stack = x.new_zeros(B,1,H,W)
 
-        # Stems
+        # 式 (17)：1×1 投影后，每个分支先经过三个融合块。
         fL = self.illum_stem(L_stack)       # (B,C,H,W)
         fC = self.chroma_stem(C_stack)      # (B,C,H,W)
 
         fL = self.illum_pre_seq(fL)
         fC = self.chroma_pre_seq(fC)
 
+        # 式 (16)、(18)：以原始引导栈计算注意力。7×7 逐通道卷积后
+        # 用 1×1 投影与 sigmoid 得到掩码，门控特征再送入三个融合块。
         if self.use_illum_attn:
             L_att = self.illum_att(L_stack)                       # (B,K_L,H,W)
             L_mask = torch.sigmoid(self._att_project_to_C(L_att, self.illum_att_proj))  # (B,C,H,W)
@@ -549,7 +555,7 @@ class Multinex(nn.Module):
             fC = fC * C_mask
         fC = self.chroma_mid_seq(fC)
 
-        # Heads
+        # 式 (18)：单通道 ΔL 调节亮度，三通道 ΔR 调节反射。
         L_hat = self.head_luma(fL)                                # (B,1,H,W)
         C_hat = self.head_chroma(fC)                              # (B,out_ch,H,W)
 
@@ -557,7 +563,7 @@ class Multinex(nn.Module):
         L_hat = self._apply_head_act(L_hat, self.luma_head_act)
         C_hat = self._apply_head_act(C_hat, self.chroma_head_act)
 
-        # Retinex fusion and residual
+        # 式 (1)–(2)：沿 RGB 广播 ΔL，将乘积 ΔL ⊙ ΔR 加回输入。
         out = C_hat * L_hat
         
         if self.retinex_residual:

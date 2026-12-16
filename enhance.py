@@ -10,25 +10,29 @@ from PIL import Image, ImageOps
 from scipy.ndimage import gaussian_filter
 
 ROOT = Path(__file__).resolve().parent
-NAME = "Multinex-Nano_LOL-v1"
+
+
+def load_model(name):
+    # Only import the released architecture. BasicSR's training stack is not used.
+    config = yaml.safe_load((ROOT / f"Options/{name}.yaml").read_text(encoding="utf-8"))
+    opts = config["network_g"]
+    arch = opts.pop("type")
+    path = ROOT / f"basicsr/models/archs/{arch}_arch.py"
+    spec = importlib.util.spec_from_file_location(arch, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    weights = torch.load(ROOT / f"pretrained_weights/{name}.pth", map_location="cpu",
+                         weights_only=True)
+    # Recover the trained width instead of repeating the training-time budget search.
+    opts.update(base_channels=weights["params"]["illum_stem.weight"].shape[0],
+                width_mult=1.0, target_params=None)
+    model = getattr(module, arch)(**opts)
+    model.load_state_dict(weights["params"], strict=True)
+    return model.eval()
 
 
 def load_nano():
-    # Only import the released architecture. BasicSR's training stack is not used.
-    path = ROOT / "basicsr/models/archs/MultinexNano_arch.py"
-    spec = importlib.util.spec_from_file_location("nano", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    config = yaml.safe_load((ROOT / f"Options/{NAME}.yaml").read_text(encoding="utf-8"))
-    opts = config["network_g"]
-    opts.pop("type")
-    # This checkpoint already uses the lower width bound C=3. Skip the training-time search.
-    opts.pop("target_params")
-    model = module.MultinexNano(**opts)
-    weights = torch.load(ROOT / f"pretrained_weights/{NAME}.pth", map_location="cpu",
-                         weights_only=True)
-    model.load_state_dict(weights["params"], strict=True)
-    return model.eval()
+    return load_model("Multinex-Nano_LOL-v1")
 
 
 def step_maps(x, delta):
