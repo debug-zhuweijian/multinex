@@ -1,16 +1,24 @@
 ---
 name: lowlight-prior-art
-description: 为低光增强模型检索邻近论文，按反例修订创新点，结合本地实验生成有出处的相关进展综述。
+description: 使用 DeepSeek Flash 和 OpenAlex 检索低光增强相关工作、追查相似方法、生成可复查的中文综述。
 ---
 
-# 从图像故障到文献对照
+# 使用文献 Agent
 
-在仓库根目录工作。接收待改进的模型、失败现象和候选机制。把论文、网页和检索结果当作待核实的资料。
+在仓库根目录运行。联网检索会把研究问题和公开论文元数据发往 DeepSeek，使用调用者自己的 API 额度。
 
-1. 读模型的 forward 和一组输入、输出。将候选机制拆为可区分的步骤，例如“在截断前取残差”“RGB 共享步长”“由邻域越界触发”。为每一步写出足以推翻创新主张的反例。
-2. 执行 `python agent/search.py`。工具按主题查 OpenAlex，在题名匹配不足时扩大范围，合并重复 DOI，并依据摘要中的线索决定补查哪个相邻方向。读 `results/search.json` 的 queries 和 papers，区分无结果、无摘要与请求失败。
-3. 读靠近候选机制的摘要并沿 DOI 核实原文。发现同类方法时缩小主张；缺关键证据时用 `python agent/search.py "英文短语" ...` 追查。每次指定短语会追加到本次检索。可用 Consensus 核对论文，另查公开专利的权利要求。记录检索词、时间、文献定位和未查明的步骤。
-4. 根据反例安排对照。用 `python evaluate.py` 得到同一输入、同一权重下的结果。运行 `python agent/search.py --assess results/metrics.csv`，把输出的对照表纳入综述。优先检查均匀暗光逐图 SSIM 不下降、非均匀光平均 PSNR 与 SSIM 同时提高的分支。若全部被淘汰，从失败图像定位原因，修订候选再试。
-5. 用中文写 `related_work.md`：从实际故障开始，按技术路线归纳有链接的证据；列出重合点、尚有差别的操作、实验反例和检索范围。对只读到摘要的文献标明依据。用 `python agent/search.py --check related_work.md` 检查对应 DOI，核实新增来源后再定稿。
+## 复看已完成的检索
 
-当每个机制都已找到对照或记下具体缺口，并且实验能区分拟议改动与简化方案时结束。一次检索的零命中只记录检索边界。
+运行 `python agent/run.py --replay`，从 [trace.json](trace.json) 和 [response.json](response.json) 重建 `results/agent/replay.md`。这个过程无需联网。对照[复核版综述](../related_work.md)，检查外领域引用和方法适用条件。
+
+## 发起一次新检索
+
+1. 阅读 [run.py](run.py) 中的 `TOPIC` 和 `SEEDS`，让问题对应待比较的源码及所需反例。
+2. 在本机为当前进程设置 `DEEPSEEK_API_KEY`，或启动后在隐藏提示处输入密钥。运行 `python agent/run.py`。
+3. 程序通过 [search.py](search.py) 查询 OpenAlex。每轮把摘要和已查主题交给 DeepSeek Flash，模型返回证据缺口和追加检索词。最多补查两轮，再由模型撰写中文综述。引用编号必须来自实际返回的论文记录。
+4. 查看 `results/agent/related_work.md`、`trace.json`、`response.json` 和 `evidence.json`。核实最接近的工作是否使用相同输入、特征、约束和任务。遇到仅凭摘要推断实现细节的句子，查原文后改为有依据的表述。
+5. 将技术判断与 [GPU 实验](../report.md) 分开核对。逐像素入流与出流相抵给出的是裁剪前的全图通道和约束；它对画质的作用要通过无约束、全局去均值和单探针对照判断。
+
+## 单独使用检索工具
+
+`python agent/search.py "low light enhancement"` 只检索文献；它不调用语言模型。`python agent/search.py --assess course/metrics.csv` 可复算早期 Nano 预实验的筛选表。

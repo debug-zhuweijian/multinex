@@ -1,0 +1,444 @@
+{
+  "date": "2026-12-16",
+  "model_requested": "deepseek-flash",
+  "calls": [
+    {
+      "stage": "search_1",
+      "model": "deepseek-flash",
+      "prompt_tokens": 4705,
+      "completion_tokens": 85,
+      "status": "accepted"
+    },
+    {
+      "stage": "search_2",
+      "model": "deepseek-flash",
+      "prompt_tokens": 8798,
+      "completion_tokens": 90,
+      "status": "accepted"
+    },
+    {
+      "stage": "synthesis",
+      "model": "deepseek-flash",
+      "prompt_tokens": 13584,
+      "completion_tokens": 1062,
+      "status": "accepted"
+    }
+  ],
+  "rounds": [
+    {
+      "gap": "现有记录只描述了多曝光/多先验融合的整体框架，未见任何工作把单幅输入缩放成数值探针构造差分/高频响应，并用边预测的局部通量守恒修正冻结网络输出，因此缺少能直接对比该组合的文献证据。",
+      "queries": [
+        "discrete flux conservation edge refinement",
+        "pixel divergence correction image enhancement",
+        "finite difference probe residual correction"
+      ]
+    },
+    {
+      "gap": "现有记录仅表明多曝光/多先验融合与梯度域方法常见，但没有证据检验“冻结网络后以数值曝光探针构造差分并做像素守恒通量修正”这一具体组合；最大空缺是该类局部细节修正与亮度偏移之间的对照实验或理论结果。",
+      "queries": [
+        "numeric exposure probe difference correction",
+        "conservative edge flux low light enhancement",
+        "frozen network local residual refinement"
+      ]
+    }
+  ],
+  "unique": 56,
+  "searches": [
+    {
+      "term": "Multinex",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.48550/arxiv.2604.10359"
+      ]
+    },
+    {
+      "term": "multi exposure fusion low light enhancement",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.48550/arxiv.1711.00591",
+        "https://doi.org/10.1609/aaai.v34i07.7013",
+        "https://doi.org/10.1109/ijcnn60899.2024.10650454",
+        "https://doi.org/10.1088/1742-6596/2478/6/062022",
+        "https://doi.org/10.1016/j.jvcir.2024.104127",
+        "https://doi.org/10.1109/tcsvt.2026.3700108"
+      ]
+    },
+    {
+      "term": "trainable nonlinear reaction diffusion",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.1109/tpami.2016.2596743",
+        "https://doi.org/10.5281/zenodo.21589101",
+        "https://doi.org/10.1080/08123985.2020.1738212",
+        "https://doi.org/10.1016/j.cnsns.2019.03.003",
+        "https://doi.org/10.1007/s00205-024-01980-2"
+      ]
+    },
+    {
+      "term": "gradient domain low light enhancement",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.1155/2017/9029315",
+        "https://doi.org/10.1117/12.2539316",
+        "https://doi.org/10.1007/s13042-025-02799-3"
+      ]
+    },
+    {
+      "term": "laplacian pyramid exposure fusion",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.1117/1.oe.65.2.023103",
+        "https://doi.org/10.1109/tcyb.2013.2290435",
+        "https://doi.org/10.1007/978-981-15-4015-8_7",
+        "https://doi.org/10.1109/ccdc52312.2021.9602586",
+        "https://doi.org/10.14569/ijacsa.2022.0131220"
+      ]
+    },
+    {
+      "term": "discrete flux conservation edge refinement",
+      "mode": "title",
+      "reason": "model round 1",
+      "ids": []
+    },
+    {
+      "term": "discrete flux conservation edge refinement",
+      "mode": "fulltext",
+      "reason": "model round 1",
+      "ids": [
+        "https://doi.org/10.1007/s10915-022-01784-0",
+        "https://doi.org/10.1016/j.cma.2016.11.019",
+        "https://doi.org/10.1007/s10915-017-0613-6",
+        "https://doi.org/10.1007/s10915-023-02106-8",
+        "https://doi.org/10.2514/1.44940",
+        "https://doi.org/10.2514/6.2016-0832"
+      ]
+    },
+    {
+      "term": "pixel divergence correction image enhancement",
+      "mode": "title",
+      "reason": "model round 1",
+      "ids": []
+    },
+    {
+      "term": "pixel divergence correction image enhancement",
+      "mode": "fulltext",
+      "reason": "model round 1",
+      "ids": [
+        "https://doi.org/10.5281/zenodo.19706048",
+        "https://doi.org/10.3390/a12120251",
+        "https://doi.org/10.1145/3489520",
+        "https://doi.org/10.1007/s10278-022-00721-9",
+        "https://doi.org/10.1007/s11263-025-02570-9",
+        "https://doi.org/10.1016/j.cageo.2020.104593"
+      ]
+    },
+    {
+      "term": "finite difference probe residual correction",
+      "mode": "title",
+      "reason": "model round 1",
+      "ids": []
+    },
+    {
+      "term": "finite difference probe residual correction",
+      "mode": "fulltext",
+      "reason": "model round 1",
+      "ids": [
+        "https://doi.org/10.1103/physrevlett.110.095505",
+        "https://doi.org/10.48550/arxiv.2608.01547",
+        "https://doi.org/10.5281/zenodo.19828466",
+        "https://doi.org/10.48550/arxiv.2607.01797",
+        "https://doi.org/10.48550/arxiv.2609.39474",
+        "https://doi.org/10.1103/physrevd.97.064016"
+      ]
+    },
+    {
+      "term": "numeric exposure probe difference correction",
+      "mode": "title",
+      "reason": "model round 2",
+      "ids": []
+    },
+    {
+      "term": "numeric exposure probe difference correction",
+      "mode": "fulltext",
+      "reason": "model round 2",
+      "ids": [
+        "https://doi.org/10.1016/j.neucom.2024.127688",
+        "https://openalex.org/W2478923075",
+        "https://doi.org/10.1016/j.physrep.2013.05.001",
+        "https://doi.org/10.6092/polito/porto/2506155",
+        "https://doi.org/10.1117/12.175438",
+        "https://doi.org/10.1080/1478422x.2022.2053036"
+      ]
+    },
+    {
+      "term": "conservative edge flux low light enhancement",
+      "mode": "title",
+      "reason": "model round 2",
+      "ids": []
+    },
+    {
+      "term": "conservative edge flux low light enhancement",
+      "mode": "fulltext",
+      "reason": "model round 2",
+      "ids": [
+        "https://doi.org/10.1103/physrevresearch.2.023394",
+        "https://doi.org/10.48550/arxiv.2605.25569",
+        "https://doi.org/10.4319/lo.2009.54.4.1210",
+        "https://doi.org/10.1186/s13021-020-00166-z",
+        "https://doi.org/10.1093/plankt/fbs006",
+        "https://doi.org/10.3847/1538-4357/ae994f"
+      ]
+    },
+    {
+      "term": "frozen network local residual refinement",
+      "mode": "title",
+      "reason": "model round 2",
+      "ids": []
+    },
+    {
+      "term": "frozen network local residual refinement",
+      "mode": "fulltext",
+      "reason": "model round 2",
+      "ids": [
+        "https://doi.org/10.1109/icra55743.2025.11127442",
+        "https://doi.org/10.48550/arxiv.2610.30652",
+        "https://doi.org/10.1109/isrimt72363.2026.11808610",
+        "https://doi.org/10.48550/arxiv.2609.03265",
+        "https://doi.org/10.48550/arxiv.2607.11509",
+        "https://doi.org/10.3390/e24121809"
+      ]
+    }
+  ],
+  "sources": {
+    "P1": {
+      "title": "Multinex: Lightweight Low-light Image Enhancement via Multi-prior Retinex",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2604.10359"
+    },
+    "P2": {
+      "title": "A Bio-Inspired Multi-Exposure Fusion Framework for Low-light Image Enhancement",
+      "year": 2017,
+      "link": "https://doi.org/10.48550/arxiv.1711.00591"
+    },
+    "P3": {
+      "title": "EEMEFN: Low-Light Image Enhancement via Edge-Enhanced Multi-Exposure Fusion Network",
+      "year": 2020,
+      "link": "https://doi.org/10.1609/aaai.v34i07.7013"
+    },
+    "P4": {
+      "title": "A Multi-Exposure Generation and Fusion Method for Low-Light Image Enhancement",
+      "year": 2024,
+      "link": "https://doi.org/10.1109/ijcnn60899.2024.10650454"
+    },
+    "P5": {
+      "title": "Low-light image enhancement based on simulated multi-exposure fusion",
+      "year": 2023,
+      "link": "https://doi.org/10.1088/1742-6596/2478/6/062022"
+    },
+    "P7": {
+      "title": "MEGF-Net: Low-Light Image Enhancement via Adaptive Multi-Exposure Adjustment and Fusion",
+      "year": 2026,
+      "link": "https://doi.org/10.1109/tcsvt.2026.3700108"
+    },
+    "P8": {
+      "title": "Trainable Nonlinear Reaction Diffusion: A Flexible Framework for Fast and Effective Image Restoration",
+      "year": 2016,
+      "link": "https://doi.org/10.1109/tpami.2016.2596743"
+    },
+    "P9": {
+      "title": "Trainable Nonlinear Reaction Diffusion (TNRD) based Low Light Image Enhancement",
+      "year": 2018,
+      "link": "https://doi.org/10.5281/zenodo.21589101"
+    },
+    "P10": {
+      "title": "Background noise suppression using trainable nonlinear reaction diffusion assisted by robust principal component analysis",
+      "year": 2020,
+      "link": "https://doi.org/10.1080/08123985.2020.1738212"
+    },
+    "P12": {
+      "title": "Nonlinear Stability and Asymptotic Behavior of Periodic Wave Trains in Reaction–Diffusion Systems Against $$C_{\\textrm{ub}}$$-perturbations",
+      "year": 2024,
+      "link": "https://doi.org/10.1007/s00205-024-01980-2"
+    },
+    "P13": {
+      "title": "Low-Light Image Enhancement Based on Guided Image Filtering in Gradient Domain",
+      "year": 2017,
+      "link": "https://doi.org/10.1155/2017/9029315"
+    },
+    "P14": {
+      "title": "An improved contrast fusion approach in gradient domain for low light level image enhancement",
+      "year": 2020,
+      "link": "https://doi.org/10.1117/12.2539316"
+    },
+    "P16": {
+      "title": "Laplacian-pyramid exposure fusion as tunable preprocessing in ptychography: from clearer phase to better cell segmentation",
+      "year": 2026,
+      "link": "https://doi.org/10.1117/1.oe.65.2.023103"
+    },
+    "P17": {
+      "title": "Exposure Fusion Using Boosting Laplacian Pyramid",
+      "year": 2014,
+      "link": "https://doi.org/10.1109/tcyb.2013.2290435"
+    },
+    "P19": {
+      "title": "Laplacian Pyramid Based Convolutional Neural Network for Multi-Exposure Fusion",
+      "year": 2021,
+      "link": "https://doi.org/10.1109/ccdc52312.2021.9602586"
+    },
+    "P20": {
+      "title": "Multi-Exposure Image Fusion based on Window Segmentation and a Laplacian Pyramid for Chip Package Appearance Quality Detection",
+      "year": 2022,
+      "link": "https://doi.org/10.14569/ijacsa.2022.0131220"
+    },
+    "P22": {
+      "title": "On the behaviour of fully-discrete flux reconstruction schemes",
+      "year": 2016,
+      "link": "https://doi.org/10.1016/j.cma.2016.11.019"
+    },
+    "P24": {
+      "title": "The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement",
+      "year": 2023,
+      "link": "https://doi.org/10.1007/s10915-023-02106-8"
+    },
+    "P25": {
+      "title": "Comparison of Node-Centered and Cell-Centered Unstructured Finite-Volume Discretizations: Viscous Fluxes",
+      "year": 2010,
+      "link": "https://doi.org/10.2514/1.44940"
+    },
+    "P26": {
+      "title": "Continuous adjoint based error estimation and r-refinement for the active-flux method",
+      "year": 2016,
+      "link": "https://doi.org/10.2514/6.2016-0832"
+    },
+    "P27": {
+      "title": "HVI-SMM Spatially-Adaptive Correction for Low-Light Image Enhancement",
+      "year": 2026,
+      "link": "https://doi.org/10.5281/zenodo.19706048"
+    },
+    "P28": {
+      "title": "Target Image Mask Correction Based on Skeleton Divergence",
+      "year": 2019,
+      "link": "https://doi.org/10.3390/a12120251"
+    },
+    "P29": {
+      "title": "Leveraging Deep Statistics for Underwater Image Enhancement",
+      "year": 2021,
+      "link": "https://doi.org/10.1145/3489520"
+    },
+    "P30": {
+      "title": "Deep Learning for Image Enhancement and Correction in Magnetic Resonance Imaging—State-of-the-Art and Challenges",
+      "year": 2022,
+      "link": "https://doi.org/10.1007/s10278-022-00721-9"
+    },
+    "P33": {
+      "title": "Finite-Size Supercell Correction for Charged Defects at Surfaces and Interfaces",
+      "year": 2013,
+      "link": "https://doi.org/10.1103/physrevlett.110.095505"
+    },
+    "P34": {
+      "title": "Finite-Probe Total-Variation Certificates for Finite-Basis Drifting Models",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2608.01547"
+    },
+    "P35": {
+      "title": "Residuals of Metric Descent in Finite-Resolution Gravity",
+      "year": 2026,
+      "link": "https://doi.org/10.5281/zenodo.19828466"
+    },
+    "P36": {
+      "title": "Hybrid Residual Correction of VMC Charmonium Masses with a Screened Funnel Interaction",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2607.01797"
+    },
+    "P37": {
+      "title": "Residual correction for accelerating dual-time-stepping lattice Boltzmann methods",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2609.39474"
+    },
+    "P38": {
+      "title": "Neutron star mergers as a probe of modifications of general relativity with finite-range scalar forces",
+      "year": 2018,
+      "link": "https://doi.org/10.1103/physrevd.97.064016"
+    },
+    "P42": {
+      "title": "Numerical and experimental methods applied to human exposure to electromagnetic fields",
+      "year": 2013,
+      "link": "https://doi.org/10.6092/polito/porto/2506155"
+    },
+    "P43": {
+      "title": "Optimizing numerical aperture and partial coherence to reduce proximity effect in deep-UV lithography",
+      "year": 1994,
+      "link": "https://doi.org/10.1117/12.175438"
+    },
+    "P44": {
+      "title": "Monitoring corrosion rates with ER-probes – a critical assessment based on experiments and numerical modelling",
+      "year": 2022,
+      "link": "https://doi.org/10.1080/1478422x.2022.2053036"
+    },
+    "P45": {
+      "title": "Diamond magnetometer enhanced by ferrite flux concentrators",
+      "year": 2020,
+      "link": "https://doi.org/10.1103/physrevresearch.2.023394"
+    },
+    "P46": {
+      "title": "ControlLight: Towards Controllable, Consistent, and Generalizable Low-Light Enhancement",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2605.25569"
+    },
+    "P47": {
+      "title": "Shedding light on processes that control particle export and flux attenuation in the twilight zone of the open ocean",
+      "year": 2009,
+      "link": "https://doi.org/10.4319/lo.2009.54.4.1210"
+    },
+    "P48": {
+      "title": "The influence of near-field fluxes on seasonal carbon dioxide enhancements: results from the Indianapolis Flux Experiment (INFLUX)",
+      "year": 2021,
+      "link": "https://doi.org/10.1186/s13021-020-00166-z"
+    },
+    "P49": {
+      "title": "Enhanced nitrate fluxes and biological processes at a frontal zone in the southern California current system",
+      "year": 2012,
+      "link": "https://doi.org/10.1093/plankt/fbs006"
+    },
+    "P50": {
+      "title": "JWST Imaging of Edge-on Protoplanetary Disks. V. Flux Ratio Reversal and Disk-edge Structure in the Flying Saucer",
+      "year": 2026,
+      "link": "https://doi.org/10.3847/1538-4357/ae994f"
+    },
+    "P51": {
+      "title": "From Imitation to Refinement - Residual Rl for Precise Assembly",
+      "year": 2025,
+      "link": "https://doi.org/10.1109/icra55743.2025.11127442"
+    },
+    "P52": {
+      "title": "Residual Calibration via Local Feature-Space Refinement",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2610.30652"
+    },
+    "P53": {
+      "title": "Underwater Pipeline Semantic Segmentation via Appearance Augmentation and PGWR Residual Refinement",
+      "year": 2026,
+      "link": "https://doi.org/10.1109/isrimt72363.2026.11808610"
+    },
+    "P54": {
+      "title": "Selective Hypergraph Refinement for Frozen Graph Clustering",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2609.03265"
+    },
+    "P55": {
+      "title": "CFR-Net:Collaborative Feature Refinement Network for Medical Image Anomaly Detection",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2607.11509"
+    },
+    "P56": {
+      "title": "DIR-Net: Deep Residual Polar Decoding Network Based on Information Refinement",
+      "year": 2022,
+      "link": "https://doi.org/10.3390/e24121809"
+    }
+  }
+}
