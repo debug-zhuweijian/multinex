@@ -1,14 +1,16 @@
-# Multinex 低光图像增强与局部高光保护
+# Multinex 低光增强：曝光响应与局部通量校正
 
-**[课程报告 · report.md](report.md)**　｜　[Agent 相关进展综述](related_work.md)　｜　[Agent 源码](agent/)　｜　[逐图数据](course/metrics.csv)
+**[课程报告 · report.md](report.md)**　｜　[Agent 相关进展综述](related_work.md)　｜　[Agent 程序](agent/run.py)　｜　[检索与调用记录](agent/trace.json)
 
-![模拟侧光下的输入、原始 Multinex-Nano、局部保护和参考图，第二排为杯沿细节](course/coffee.png)
+![实拍篮球场和雕像，依次为输入、原始 Multinex、自由残差、局部通量和正常曝光参考](course/real_scene.png)
 
-图中白瓷杯沿与木纹在增强后容易发白。局部保护用三个颜色通道共同允许的修正幅度限制高光。对 3 幅照片合成的 9 组非均匀照明输入，平均 PSNR 从 14.05 提高到 16.60 dB；另外 3 组均匀暗光输入的输出与原始模型逐像素一致。
+篮球场的地板已经够亮，雕像的脸还藏在阴影里。让卷积头自由调亮，第一张失去层次，第二张却更接近参考图。本项目冻结 CVPR 2026 的 Multinex，从同一张照片的三档输入提取响应差分，训练一个 14,628 参数的卷积头，在相距 1 或 4 像素的位置间转移 RGB 数值。
 
-按[安装说明](report.md#41-conda-环境)准备环境后，在仓库根目录运行 `python evaluate.py`。单图处理使用 `python enhance.py photo.jpg`，两种结果均保存在 `results/`。
+在 RTX 3080 上使用 LOL-v2 的 1,789 对图像训练、验证和测试。相比全局去均值，局部通量将 32×32 窗口的平均漂移幅度减少约九成。相对原始模型，[实拍测试](course/real_eval.csv)平均 PSNR 下降 **0.162 dB**，[合成测试](course/syn_eval.csv)提高 **0.091 dB**。报告给出两组的配对区间、失败案例、公式与源码行号、Conda 安装命令和 GPU 终端截图。
 
-让支持本地工具的语言模型读取 [Agent 任务定义](agent/SKILL.md)，即可从低光照片中的失败案例出发检索论文、追查相近机制并生成综述。直接运行 `python agent/search.py --assess course/metrics.csv` 可离线查看五种改法的筛选依据。
+- [复现实验](report.md)：准备 LOL-v2 后，依次运行 `python exposures.py --dataset real`、`python train_gpu.py transport --dataset real` 和 `python benchmark_gpu.py --dataset real`。替换为 `synthetic` 可运行合成组。
+- [复看文献 Agent](agent/SKILL.md)：`python agent/run.py --replay` 离线重建 DeepSeek Flash 的综述初稿；`python agent/run.py` 使用自己的 API 额度发起新检索。
+- 只复算表格时，`python diagnose.py --published` 使用仓库中的逐图数据，无需下载图像或训练。
 
 ---
 

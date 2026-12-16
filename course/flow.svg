@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="650" viewBox="0 0 1560 650">
-  <title>Multinex-Nano 计算流程及课程扩展位置</title>
+  <title>Multinex 计算流程及课程扩展位置</title>
   <defs>
     <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0 1L12 7 0 13Z" fill="#405769"/></marker>
     <style>
@@ -11,21 +11,21 @@
     </style>
   </defs>
   <rect width="1560" height="650" fill="white"/>
-  <text x="35" y="50" class="title">原论文  /  Multinex-Nano</text>
+  <text x="35" y="50" class="title">原论文  /  Multinex</text>
   <text x="305" y="105" class="a">① 多先验分离</text>
   <text x="675" y="105" class="a">② 轻量双分支融合</text>
   <text x="1190" y="105" class="a">③ 只预测修正量</text>
   <g text-anchor="middle">
     <rect class="box" x="34" y="203" width="175" height="111" rx="12"/>
-    <text class="title" x="121" y="249">低光图像</text><text class="muted" x="121" y="287">RGB 输入 I</text>
+    <text class="title" x="121" y="249">单路输入</text><text class="muted" x="121" y="287">RGB 图像 I</text>
     <rect class="green" x="291" y="130" width="306" height="105" rx="12"/>
     <text class="title" x="444" y="171">亮度栈 · 4 通道</text><text class="muted" x="444" y="208">加权亮度、极值、明度、范数</text>
     <rect class="green" x="291" y="280" width="306" height="105" rx="12"/>
     <text class="title" x="444" y="321">反射栈 · 5 通道</text><text class="muted" x="444" y="358">Cb、Cr、r、g、S</text>
     <rect class="box" x="661" y="130" width="307" height="105" rx="12"/>
-    <text class="title" x="815" y="171">亮度分支</text><text class="muted" x="815" y="208">通道注意力 + 融合块</text>
+    <text class="title" x="815" y="171">亮度分支</text><text class="muted" x="815" y="208">3 块 → 注意力 → 3 块</text>
     <rect class="box" x="661" y="280" width="307" height="105" rx="12"/>
-    <text class="title" x="815" y="321">反射分支</text><text class="muted" x="815" y="358">通道注意力 + 融合块</text>
+    <text class="title" x="815" y="321">反射分支</text><text class="muted" x="815" y="358">3 块 → 注意力 → 3 块</text>
     <text x="1054" y="161">ΔL (1 通道)</text><text x="1054" y="316">ΔR (3 通道)</text>
     <circle cx="1139" cy="258" r="31" fill="#173449"/>
     <text x="1139" y="269" style="fill:#fff;font-size:36px">⊙</text>
@@ -41,11 +41,11 @@
     <path d="M121 314V427H1284V325"/>
   </g>
   <text x="317" y="416" class="muted">输入图像直接参与相加</text>
-  <rect x="34" y="468" width="1487" height="146" rx="14" fill="#FFF4E4" stroke="#D9AB6F" stroke-width="1.8"/>
-  <path d="M1458 318V457" class="arr"/>
-  <text x="65" y="520" class="b">课程扩展  /  在截断前保护高光</text>
-  <text x="65" y="573">未截白端的输出 Z</text><path d="M287 564H369" class="arr"/>
-  <text x="397" y="573">计算 RGB 共用步长</text><path d="M642 564H724" class="arr"/>
-  <text x="752" y="573">根据邻域越界程度回缩</text><path d="M1029 564H1111" class="arr"/>
-  <text x="1140" y="573">输出图像  I + αD</text>
+  <rect x="34" y="468" width="1487" height="156" rx="14" fill="#FFF4E4" stroke="#D9AB6F" stroke-width="1.8"/>
+  <path d="M1458 318V448H238V459" class="arr"/>
+  <text x="65" y="518" class="b">课程扩展  /  同一网络处理三个输入，中心输出作为基准</text>
+  <text x="64" y="578">响应：0.5×、1×、2×</text><path d="M327 569H384" class="arr"/>
+  <text x="405" y="578">响应差分与高频分量</text><path d="M662 569H719" class="arr"/>
+  <text x="741" y="578">预测距离 1、4 的边通量</text><path d="M1037 569H1094" class="arr"/>
+  <text x="1116" y="578">中心图像 + 入流 − 出流</text>
 </svg>
