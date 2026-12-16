@@ -174,6 +174,7 @@ class MSEFBlock(nn.Module):
         self.se_attn = SEBlock(ch, reduction_ratio)
 
     def forward(self, x):
+        # 式 (15) 的后一个 MSEF：局部逐通道卷积与全局 SE 分支相乘，再加残差。
         x1 = self.depthwise_conv(x)
         x2 = self.se_attn(x)
         x_fused = x1 * x2
@@ -285,6 +286,8 @@ class IlluminationExtractor(nn.Module):
 
         if self.use.get("mean", False):
             maps.append((R + G + Bc) / 3.0)
+        # 式 (4)–(8)：Nano 按此顺序拼接 Rec.709、最大值、明度和 L2 范数。
+        # 配置关闭了 mean 和 ycgco；追加这两路会改变预训练权重的输入维度。
         if self.use.get("rec709", False):
             maps.append((x * self.w_rec709).sum(dim=1, keepdim=True))
         if self.use.get("vmax", False):
@@ -355,7 +358,7 @@ class ChrominanceExtractor(nn.Module):
             maps.append((x * self.yuv_U).sum(1, keepdim=True))  # U
             maps.append((x * self.yuv_V).sum(1, keepdim=True))  # V
 
-        # YCbCr Cb, Cr (linear forms)
+        # 式 (9)–(11)：前两路为带符号的 Cb、Cr，使用上方系数，不加 0.5。
         if self.use.get('ycbcr_cbcr', False):
             maps.append((x * self.ycbcr_Cb).sum(1, keepdim=True))  # Cb
             maps.append((x * self.ycbcr_Cr).sum(1, keepdim=True))  # Cr
@@ -365,13 +368,13 @@ class ChrominanceExtractor(nn.Module):
             maps.append((x * self.opp_O1).sum(1, keepdim=True))    # O1
             maps.append((x * self.opp_O2).sum(1, keepdim=True))    # O2
 
-        # Chromaticity r,g
+        # 式 (12)–(13)：r、g 除以 RGB 之和，分母用 eps 作下界。
         if self.use.get('chroma_rg', False):
             denom = (R + G + Bc).clamp_min(self.eps)
             maps.append(R / denom)  # r
             maps.append(G / denom)  # g
 
-        # HSV Saturation S = 1 - min/max
+        # 式 (14)：HSV 饱和度 (max-min)/max，黑像素的分母同样设下界。
         if self.use.get('hsv_s', False):
             mx = torch.maximum(R, torch.maximum(G, Bc))
             mn = torch.minimum(R, torch.minimum(G, Bc))
@@ -483,6 +486,7 @@ class MultinexNano(nn.Module):
 
     # ---- helpers (unchanged except we don’t build BN/act gates now)
     def _make_block(self, c_in, c_out):
+        # 式 (15) 的 Nano 简化版（§3.4.1）：DSConv → BN → ReLU → MSEF。
         if self.use_depthwise:
             return nn.Sequential(
                 DWSeparableConv(c_in, c_out, k=3, s=1, p=1, act=self.act),
@@ -568,7 +572,7 @@ class MultinexNano(nn.Module):
 
         B, Cin, H, W = x.shape
 
-        # Stacks
+        # 式 (3)：从同一幅 RGB 图建立亮度与反射引导栈。
         L_stack = self.illum_extractor(x)   # (B,K_L,H,W) or (B,0,.,.)
         if L_stack.shape[1] == 0:
             L_stack = x.new_zeros(B,1,H,W)
@@ -576,10 +580,12 @@ class MultinexNano(nn.Module):
         if C_stack.shape[1] == 0:
             C_stack = x.new_zeros(B,1,H,W)
 
-        # Stems
+        # 式 (17)：Nano 保留 1×1 投影，省略注意力之前的融合块。
         fL = self.illum_stem(L_stack)       # (B,C,H,W)
         fC = self.chroma_stem(C_stack)      # (B,C,H,W)
 
+        # 式 (16)、(18)：各分支独立执行 7×7 逐通道卷积 → 1×1 → Sigmoid，
+        # 再把注意力乘回对应特征，交给后置融合块。
         if self.use_illum_attn:
             L_att = self.illum_att(L_stack)                       # (B,K_L,H,W)
             L_mask = torch.sigmoid(self._att_project_to_C(L_att, self.illum_att_proj))  # (B,C,H,W)
@@ -592,7 +598,7 @@ class MultinexNano(nn.Module):
             fC = fC * C_mask
         fC = self.chroma_mid_seq(fC)
 
-        # Heads
+        # 式 (18)：两个输出头分别生成单通道亮度修正和三通道反射修正。
         L_hat = self.head_luma(fL)                                # (B,1,H,W)
         C_hat = self.head_chroma(fC)                              # (B,out_ch,H,W)
 
@@ -600,7 +606,8 @@ class MultinexNano(nn.Module):
         L_hat = self._apply_head_act(L_hat, self.luma_head_act)
         C_hat = self._apply_head_act(C_hat, self.chroma_head_act)
 
-        # Retinex fusion and residual
+        # 式 (1)–(3)：单通道 ΔL 广播到 RGB，输出 I + ΔL ⊙ ΔR。
+        # 此处尚未截断，保留越界幅度，供推理时计算三通道共用步长。
         out = C_hat * L_hat        
         
         if self.retinex_residual:
