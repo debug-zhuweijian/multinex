@@ -67,8 +67,8 @@ def uint8(image):
 
 
 @torch.inference_mode()
-def apply_tone(image, dataset):
-    from tone import ToneHead, tone_features
+def apply_tone(image, dataset, ranked=False):
+    from tone import ToneHead, rank_weight, tone_features
     path = ROOT / "results" / dataset / "quadratic.pt"
     if not path.exists():
         raise FileNotFoundError(f"Train the correction first: python train_gpu.py tone --dataset {dataset}")
@@ -80,21 +80,27 @@ def apply_tone(image, dataset):
     x = torch.tensor(image, device=device).float().permute(2, 0, 1)[None] / 255
     base = model(x).clamp(0, 1)
     corrected = head(*tone_features(x, base))
-    return [(k, v[0].permute(1, 2, 0).cpu().numpy())
-            for k, v in (("frozen", base), ("quadratic", corrected))]
+    predictions = [("frozen", base), ("quadratic", corrected)]
+    if ranked:
+        weight = rank_weight(image.mean() / 255, dataset)
+        predictions.append(("rank", base + weight * (corrected - base)))
+    return [(k, v[0].permute(1, 2, 0).cpu().numpy()) for k, v in predictions]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument("--tone", choices=("real", "synthetic"), help="Use the corresponding trained head")
+    parser.add_argument("--rank", action="store_true", help="Scale the tone correction by input brightness rank")
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args()
+    if args.rank and not args.tone:
+        parser.error("--rank requires --tone real or --tone synthetic")
     torch.set_num_threads(4)
     with Image.open(args.image) as image:
         rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
     if args.tone:
-        results = apply_tone(rgb, args.tone)
+        results = apply_tone(rgb, args.tone, ranked=args.rank)
     else:
         x, raw, delta, steps = predict(load_nano(), rgb)
         results = [("nano", raw), ("guard", x + steps["guard"][..., None] * delta)]

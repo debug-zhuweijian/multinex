@@ -1,4 +1,7 @@
 """Single-exposure correction orthogonal to a per-channel photometric nuisance space."""
+import csv
+from pathlib import Path
+
 import torch
 from torch import nn
 
@@ -62,3 +65,13 @@ class ToneHead(nn.Module):
     def forward(self, features, parts):
         field = self.net(features).float()
         return parts[1] + correction(field, parts, self.mode)
+
+
+def rank_weight(input_mean, dataset):
+    """Smoothed upper-tail rank of one image among the training inputs only."""
+    path = Path(__file__).resolve().parent / "course/tone/calibration.csv"
+    with path.open(newline="") as stream:
+        values = [float(r["input_mean"]) for r in csv.DictReader(stream) if r["set"] == dataset]
+    if not values:
+        raise ValueError(f"No input distribution for {dataset}")
+    return (1 + sum(v >= input_mean for v in values)) / (len(values) + 1)

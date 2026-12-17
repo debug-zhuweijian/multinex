@@ -17,9 +17,10 @@ BETA = 0.4
 
 
 def test_pairs(dataset):
-    if dataset != "mill":
+    if dataset not in ("mill", "phone"):
         return [(str(idx), str(idx), "", lo, ref) for idx, lo, ref in pairs("Test", dataset)]
-    base = ROOT / "data/MILLs-DSLR/test"
+    camera = "DSLR" if dataset == "mill" else "smartphone"
+    base = ROOT / f"data/MILLs-{camera}/test"
     rows = []
     for path in sorted((base / "input").glob("Test*-*.png")):
         scene, level = path.stem.split("-")
@@ -28,9 +29,11 @@ def test_pairs(dataset):
             raise FileNotFoundError(ref)
         rows.append((path.stem, scene, int(level), path, ref))
     # The publisher excludes one corrupted capture, Test13-9.
-    expected = {f"Test{s}-{k}" for s in range(13, 21) for k in range(1, 11)} - {"Test13-9"}
+    expected = {f"Test{s}-{k}" for s in range(13, 21) for k in range(1, 11)}
+    if dataset == "mill":
+        expected.remove("Test13-9")
     if {row[0] for row in rows} != expected:
-        raise ValueError("Expected the 79 official MILLs-DSLR test inputs")
+        raise ValueError(f"Expected the {len(expected)} official MILLs-{camera} test inputs")
     return rows
 
 
@@ -95,11 +98,11 @@ def show(rows, names, groups):
 @torch.inference_mode()
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=("real", "synthetic", "mill"), required=True)
+    parser.add_argument("--dataset", choices=("real", "synthetic", "mill", "phone"), required=True)
     parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
     torch.backends.cudnn.allow_tf32 = False
-    source = "real" if args.dataset == "mill" else args.dataset
+    source = "real" if args.dataset in ("mill", "phone") else args.dataset
     out = setup(args.dataset)
     train_dir = ROOT / "results" / source
     run = train_dir if args.seed == SEED else train_dir / f"seed{args.seed}"
