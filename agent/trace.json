@@ -1,48 +1,47 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "model_requested": "deepseek-flash",
   "calls": [
     {
       "stage": "search_1",
       "model": "deepseek-flash",
-      "prompt_tokens": 4705,
-      "completion_tokens": 85,
+      "prompt_tokens": 5408,
+      "completion_tokens": 146,
       "status": "accepted"
     },
     {
       "stage": "search_2",
       "model": "deepseek-flash",
-      "prompt_tokens": 8798,
-      "completion_tokens": 90,
+      "prompt_tokens": 9589,
+      "completion_tokens": 132,
       "status": "accepted"
     },
     {
       "stage": "synthesis",
       "model": "deepseek-flash",
-      "prompt_tokens": 13584,
-      "completion_tokens": 1062,
+      "prompt_tokens": 12879,
+      "completion_tokens": 1804,
       "status": "accepted"
     }
   ],
   "rounds": [
     {
-      "gap": "现有记录只描述了多曝光/多先验融合的整体框架，未见任何工作把单幅输入缩放成数值探针构造差分/高频响应，并用边预测的局部通量守恒修正冻结网络输出，因此缺少能直接对比该组合的文献证据。",
+      "gap": "现有资料只证明 LOL 训练/测试标签存在整体亮度或饱和度偏移，并给出零参考曲线等约束输出方法，但没有记录“在冻结增强输出 B 的 w 加权内积下对残差场做 1、B、B(1-B) 投影消去”这一具体组合，也未区分 B 空间去扰动与真实参考图曲线扰动；最相关的不确定性是投影后修正量的值域稳定性与对参考图曲线扰动的稳定性是否在非 LOL 标签偏移下仍成立。",
       "queries": [
-        "discrete flux conservation edge refinement",
-        "pixel divergence correction image enhancement",
-        "finite difference probe residual correction"
+        "residual projection label shift low-light enhancement",
+        "range-constrained residual correction image enhancement",
+        "auxiliary reference curve invariance metric stability"
       ]
     },
     {
-      "gap": "现有记录仅表明多曝光/多先验融合与梯度域方法常见，但没有证据检验“冻结网络后以数值曝光探针构造差分并做像素守恒通量修正”这一具体组合；最大空缺是该类局部细节修正与亮度偏移之间的对照实验或理论结果。",
+      "gap": "现有记录只显示基准标签存在调色差异（P2）以及 B 的截断输出与零参考曲线/亮度保持思想（P4、P5、P10），但没有任何记录检验“在 w 加权内积下对 1、B、B(1-B) 正交化残差”的做法是否已有先例，也未给出该正交化对真实参考图扰动稳定性的实证；因此无法判断创新点是新的组合还是既有投影/曲线参数化思想的复述。",
       "queries": [
-        "numeric exposure probe difference correction",
-        "conservative edge flux low light enhancement",
-        "frozen network local residual refinement"
+        "orthogonalization residual projection RGB curve space",
+        "reference label color shift invariance enhancement loss"
       ]
     }
   ],
-  "unique": 56,
+  "unique": 49,
   "searches": [
     {
       "term": "Multinex",
@@ -53,164 +52,158 @@
       ]
     },
     {
-      "term": "multi exposure fusion low light enhancement",
+      "term": "What Does LOL Measure Hidden Label Shifts",
       "mode": "title",
       "reason": "seed",
       "ids": [
-        "https://doi.org/10.48550/arxiv.1711.00591",
-        "https://doi.org/10.1609/aaai.v34i07.7013",
-        "https://doi.org/10.1109/ijcnn60899.2024.10650454",
-        "https://doi.org/10.1088/1742-6596/2478/6/062022",
-        "https://doi.org/10.1016/j.jvcir.2024.104127",
-        "https://doi.org/10.1109/tcsvt.2026.3700108"
+        "https://doi.org/10.48550/arxiv.2610.38121"
       ]
     },
     {
-      "term": "trainable nonlinear reaction diffusion",
+      "term": "evaluating low light image enhancement across multiple intensity levels",
       "mode": "title",
       "reason": "seed",
       "ids": [
-        "https://doi.org/10.1109/tpami.2016.2596743",
-        "https://doi.org/10.5281/zenodo.21589101",
-        "https://doi.org/10.1080/08123985.2020.1738212",
-        "https://doi.org/10.1016/j.cnsns.2019.03.003",
-        "https://doi.org/10.1007/s00205-024-01980-2"
+        "https://doi.org/10.1109/cvprf71909.2026.00482"
       ]
     },
     {
-      "term": "gradient domain low light enhancement",
+      "term": "zero reference deep curve estimation",
       "mode": "title",
       "reason": "seed",
       "ids": [
-        "https://doi.org/10.1155/2017/9029315",
-        "https://doi.org/10.1117/12.2539316",
-        "https://doi.org/10.1007/s13042-025-02799-3"
+        "https://doi.org/10.1109/cvpr42600.2020.00185",
+        "https://doi.org/10.1109/tpami.2021.3063604",
+        "https://doi.org/10.1109/ic3it66137.2025.11340825",
+        "https://doi.org/10.1007/s10489-024-05534-7",
+        "https://doi.org/10.11591/ijai.v14.i4.pp3274-3286",
+        "https://doi.org/10.3390/app15137382"
       ]
     },
     {
-      "term": "laplacian pyramid exposure fusion",
+      "term": "brightness preserving image enhancement",
       "mode": "title",
       "reason": "seed",
       "ids": [
-        "https://doi.org/10.1117/1.oe.65.2.023103",
-        "https://doi.org/10.1109/tcyb.2013.2290435",
-        "https://doi.org/10.1007/978-981-15-4015-8_7",
-        "https://doi.org/10.1109/ccdc52312.2021.9602586",
-        "https://doi.org/10.14569/ijacsa.2022.0131220"
+        "https://doi.org/10.1117/1.jei.24.5.053006",
+        "https://openalex.org/W2240882874",
+        "https://doi.org/10.1134/s1054661817040046",
+        "https://doi.org/10.1049/iet-ipr.2018.5258",
+        "https://doi.org/10.1049/ipr2.12567",
+        "https://doi.org/10.1109/tce.2007.4429280"
       ]
     },
     {
-      "term": "discrete flux conservation edge refinement",
+      "term": "null space networks inverse problems",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.48550/arxiv.2309.06573",
+        "https://doi.org/10.5281/zenodo.24080043"
+      ]
+    },
+    {
+      "term": "low light enhancement generalization",
+      "mode": "title",
+      "reason": "seed",
+      "ids": [
+        "https://doi.org/10.1109/tmi.2025.3636480",
+        "https://doi.org/10.2139/ssrn.6482333"
+      ]
+    },
+    {
+      "term": "residual projection label shift low-light enhancement",
       "mode": "title",
       "reason": "model round 1",
       "ids": []
     },
     {
-      "term": "discrete flux conservation edge refinement",
+      "term": "residual projection label shift low-light enhancement",
       "mode": "fulltext",
       "reason": "model round 1",
       "ids": [
-        "https://doi.org/10.1007/s10915-022-01784-0",
-        "https://doi.org/10.1016/j.cma.2016.11.019",
-        "https://doi.org/10.1007/s10915-017-0613-6",
-        "https://doi.org/10.1007/s10915-023-02106-8",
-        "https://doi.org/10.2514/1.44940",
-        "https://doi.org/10.2514/6.2016-0832"
+        "https://doi.org/10.1109/tce.2024.3516366",
+        "https://doi.org/10.1109/tmm.2023.3348333",
+        "https://doi.org/10.29304/jqcsm.2025.17.42538",
+        "https://doi.org/10.1109/tpami.2024.3461721",
+        "https://doi.org/10.1109/tgrs.2024.3434416",
+        "https://doi.org/10.1109/tmm.2025.3543047"
       ]
     },
     {
-      "term": "pixel divergence correction image enhancement",
+      "term": "range-constrained residual correction image enhancement",
       "mode": "title",
       "reason": "model round 1",
       "ids": []
     },
     {
-      "term": "pixel divergence correction image enhancement",
+      "term": "range-constrained residual correction image enhancement",
       "mode": "fulltext",
       "reason": "model round 1",
       "ids": [
-        "https://doi.org/10.5281/zenodo.19706048",
-        "https://doi.org/10.3390/a12120251",
-        "https://doi.org/10.1145/3489520",
+        "https://doi.org/10.1155/2010/746052",
+        "https://doi.org/10.1109/tmi.2017.2743464",
         "https://doi.org/10.1007/s10278-022-00721-9",
-        "https://doi.org/10.1007/s11263-025-02570-9",
-        "https://doi.org/10.1016/j.cageo.2020.104593"
+        "https://doi.org/10.1145/3072959.3073592",
+        "https://doi.org/10.1016/j.sigpro.2025.110360",
+        "https://doi.org/10.1038/s41598-025-33170-9"
       ]
     },
     {
-      "term": "finite difference probe residual correction",
+      "term": "auxiliary reference curve invariance metric stability",
       "mode": "title",
       "reason": "model round 1",
       "ids": []
     },
     {
-      "term": "finite difference probe residual correction",
+      "term": "auxiliary reference curve invariance metric stability",
       "mode": "fulltext",
       "reason": "model round 1",
       "ids": [
-        "https://doi.org/10.1103/physrevlett.110.095505",
-        "https://doi.org/10.48550/arxiv.2608.01547",
-        "https://doi.org/10.5281/zenodo.19828466",
-        "https://doi.org/10.48550/arxiv.2607.01797",
-        "https://doi.org/10.48550/arxiv.2609.39474",
-        "https://doi.org/10.1103/physrevd.97.064016"
+        "https://doi.org/10.1140/epjp/i2015-15135-0",
+        "https://doi.org/10.48550/arxiv.2612.21911",
+        "https://doi.org/10.1016/j.nuclphysb.2008.11.026",
+        "https://doi.org/10.1016/j.spaceh.2025.100046",
+        "https://doi.org/10.1037/met0000075",
+        "https://doi.org/10.48550/arxiv.2610.07826"
       ]
     },
     {
-      "term": "numeric exposure probe difference correction",
+      "term": "orthogonalization residual projection RGB curve space",
       "mode": "title",
       "reason": "model round 2",
       "ids": []
     },
     {
-      "term": "numeric exposure probe difference correction",
+      "term": "orthogonalization residual projection RGB curve space",
       "mode": "fulltext",
       "reason": "model round 2",
       "ids": [
-        "https://doi.org/10.1016/j.neucom.2024.127688",
-        "https://openalex.org/W2478923075",
-        "https://doi.org/10.1016/j.physrep.2013.05.001",
-        "https://doi.org/10.6092/polito/porto/2506155",
-        "https://doi.org/10.1117/12.175438",
-        "https://doi.org/10.1080/1478422x.2022.2053036"
+        "https://doi.org/10.1109/cvpr42600.2020.00646",
+        "https://doi.org/10.48550/arxiv.2612.21828",
+        "https://doi.org/10.1111/cgf.142645",
+        "https://doi.org/10.3389/fpls.2025.1564301",
+        "https://doi.org/10.48550/arxiv.2411.00246",
+        "https://doi.org/10.1109/jstars.2016.2581843"
       ]
     },
     {
-      "term": "conservative edge flux low light enhancement",
+      "term": "reference label color shift invariance enhancement loss",
       "mode": "title",
       "reason": "model round 2",
       "ids": []
     },
     {
-      "term": "conservative edge flux low light enhancement",
+      "term": "reference label color shift invariance enhancement loss",
       "mode": "fulltext",
       "reason": "model round 2",
       "ids": [
-        "https://doi.org/10.1103/physrevresearch.2.023394",
-        "https://doi.org/10.48550/arxiv.2605.25569",
-        "https://doi.org/10.4319/lo.2009.54.4.1210",
-        "https://doi.org/10.1186/s13021-020-00166-z",
-        "https://doi.org/10.1093/plankt/fbs006",
-        "https://doi.org/10.3847/1538-4357/ae994f"
-      ]
-    },
-    {
-      "term": "frozen network local residual refinement",
-      "mode": "title",
-      "reason": "model round 2",
-      "ids": []
-    },
-    {
-      "term": "frozen network local residual refinement",
-      "mode": "fulltext",
-      "reason": "model round 2",
-      "ids": [
-        "https://doi.org/10.1109/icra55743.2025.11127442",
-        "https://doi.org/10.48550/arxiv.2610.30652",
-        "https://doi.org/10.1109/isrimt72363.2026.11808610",
-        "https://doi.org/10.48550/arxiv.2609.03265",
-        "https://doi.org/10.48550/arxiv.2607.11509",
-        "https://doi.org/10.3390/e24121809"
+        "https://doi.org/10.1109/embc58623.2025.11253692",
+        "https://doi.org/10.48550/arxiv.2106.02266",
+        "https://doi.org/10.5451/unibas-006418985",
+        "https://doi.org/10.1016/j.cviu.2022.103597",
+        "https://doi.org/10.54364/aaiml.2025.51205",
+        "https://doi.org/10.48550/arxiv.2602.05175"
       ]
     }
   ],
@@ -221,224 +214,209 @@
       "link": "https://doi.org/10.48550/arxiv.2604.10359"
     },
     "P2": {
-      "title": "A Bio-Inspired Multi-Exposure Fusion Framework for Low-light Image Enhancement",
-      "year": 2017,
-      "link": "https://doi.org/10.48550/arxiv.1711.00591"
+      "title": "What Does LOL Measure? Hidden Label Shifts in Low-Light Enhancement Benchmarks",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2610.38121"
     },
     "P3": {
-      "title": "EEMEFN: Low-Light Image Enhancement via Edge-Enhanced Multi-Exposure Fusion Network",
-      "year": 2020,
-      "link": "https://doi.org/10.1609/aaai.v34i07.7013"
+      "title": "Evaluating Low-Light Image Enhancement Across Multiple Intensity Levels",
+      "year": 2026,
+      "link": "https://doi.org/10.1109/cvprf71909.2026.00482"
     },
     "P4": {
-      "title": "A Multi-Exposure Generation and Fusion Method for Low-Light Image Enhancement",
-      "year": 2024,
-      "link": "https://doi.org/10.1109/ijcnn60899.2024.10650454"
+      "title": "Zero-Reference Deep Curve Estimation for Low-Light Image Enhancement",
+      "year": 2020,
+      "link": "https://doi.org/10.1109/cvpr42600.2020.00185"
     },
     "P5": {
-      "title": "Low-light image enhancement based on simulated multi-exposure fusion",
-      "year": 2023,
-      "link": "https://doi.org/10.1088/1742-6596/2478/6/062022"
+      "title": "Learning to Enhance Low-Light Image via Zero-Reference Deep Curve Estimation",
+      "year": 2021,
+      "link": "https://doi.org/10.1109/tpami.2021.3063604"
     },
-    "P7": {
-      "title": "MEGF-Net: Low-Light Image Enhancement via Adaptive Multi-Exposure Adjustment and Fusion",
-      "year": 2026,
-      "link": "https://doi.org/10.1109/tcsvt.2026.3700108"
+    "P6": {
+      "title": "Zero-Reference Deep Curve Estimation Framework for Image Enhancement -ZDCEI",
+      "year": 2025,
+      "link": "https://doi.org/10.1109/ic3it66137.2025.11340825"
     },
     "P8": {
-      "title": "Trainable Nonlinear Reaction Diffusion: A Flexible Framework for Fast and Effective Image Restoration",
-      "year": 2016,
-      "link": "https://doi.org/10.1109/tpami.2016.2596743"
+      "title": "Modified zero-reference deep curve estimation for contrast quality enhancement in face recognition",
+      "year": 2025,
+      "link": "https://doi.org/10.11591/ijai.v14.i4.pp3274-3286"
     },
     "P9": {
-      "title": "Trainable Nonlinear Reaction Diffusion (TNRD) based Low Light Image Enhancement",
-      "year": 2018,
-      "link": "https://doi.org/10.5281/zenodo.21589101"
+      "title": "Efficient Gamma-Based Zero-Reference Deep Curve Estimation for Low-Light Image Enhancement",
+      "year": 2025,
+      "link": "https://doi.org/10.3390/app15137382"
     },
     "P10": {
-      "title": "Background noise suppression using trainable nonlinear reaction diffusion assisted by robust principal component analysis",
-      "year": 2020,
-      "link": "https://doi.org/10.1080/08123985.2020.1738212"
+      "title": "Brightness preserving image enhancement based on a gradient and intensity histogram",
+      "year": 2015,
+      "link": "https://doi.org/10.1117/1.jei.24.5.053006"
     },
     "P12": {
-      "title": "Nonlinear Stability and Asymptotic Behavior of Periodic Wave Trains in Reaction–Diffusion Systems Against $$C_{\\textrm{ub}}$$-perturbations",
-      "year": 2024,
-      "link": "https://doi.org/10.1007/s00205-024-01980-2"
+      "title": "Cuckoo search with search strategies and proper objective function for brightness preserving image enhancement",
+      "year": 2017,
+      "link": "https://doi.org/10.1134/s1054661817040046"
     },
     "P13": {
-      "title": "Low-Light Image Enhancement Based on Guided Image Filtering in Gradient Domain",
-      "year": 2017,
-      "link": "https://doi.org/10.1155/2017/9029315"
+      "title": "MFO‐based thresholded and weighted histogram scheme for brightness preserving image enhancement",
+      "year": 2019,
+      "link": "https://doi.org/10.1049/iet-ipr.2018.5258"
     },
     "P14": {
-      "title": "An improved contrast fusion approach in gradient domain for low light level image enhancement",
-      "year": 2020,
-      "link": "https://doi.org/10.1117/12.2539316"
+      "title": "A novel detail weighted histogram equalization method for brightness preserving image enhancement based on partial statistic and global mapping model",
+      "year": 2022,
+      "link": "https://doi.org/10.1049/ipr2.12567"
+    },
+    "P15": {
+      "title": "Brightness Preserving Dynamic Histogram Equalization for Image Contrast Enhancement",
+      "year": 2007,
+      "link": "https://doi.org/10.1109/tce.2007.4429280"
     },
     "P16": {
-      "title": "Laplacian-pyramid exposure fusion as tunable preprocessing in ptychography: from clearer phase to better cell segmentation",
-      "year": 2026,
-      "link": "https://doi.org/10.1117/1.oe.65.2.023103"
+      "title": "Data-proximal null-space networks for inverse problems",
+      "year": 2023,
+      "link": "https://doi.org/10.48550/arxiv.2309.06573"
     },
     "P17": {
-      "title": "Exposure Fusion Using Boosting Laplacian Pyramid",
-      "year": 2014,
-      "link": "https://doi.org/10.1109/tcyb.2013.2290435"
+      "title": "Data-proximal null-space networks for inverse problems: companion code",
+      "year": 2026,
+      "link": "https://doi.org/10.5281/zenodo.24080043"
     },
-    "P19": {
-      "title": "Laplacian Pyramid Based Convolutional Neural Network for Multi-Exposure Fusion",
-      "year": 2021,
-      "link": "https://doi.org/10.1109/ccdc52312.2021.9602586"
+    "P18": {
+      "title": "A Dual-Generalization Low-Light Enhancement Framework for Capsule Endoscopy Image Restoration and Segmentation",
+      "year": 2025,
+      "link": "https://doi.org/10.1109/tmi.2025.3636480"
     },
     "P20": {
-      "title": "Multi-Exposure Image Fusion based on Window Segmentation and a Laplacian Pyramid for Chip Package Appearance Quality Detection",
-      "year": 2022,
-      "link": "https://doi.org/10.14569/ijacsa.2022.0131220"
+      "title": "Back Projection Generative Strategy for Low and Normal Light Image Pairs With Enhanced Statistical Fidelity and Diversity",
+      "year": 2024,
+      "link": "https://doi.org/10.1109/tce.2024.3516366"
+    },
+    "P21": {
+      "title": "Joint Correcting and Refinement for Balanced Low-Light Image Enhancement",
+      "year": 2023,
+      "link": "https://doi.org/10.1109/tmm.2023.3348333"
     },
     "P22": {
-      "title": "On the behaviour of fully-discrete flux reconstruction schemes",
-      "year": 2016,
-      "link": "https://doi.org/10.1016/j.cma.2016.11.019"
+      "title": "Low-Light Image Enhancement Techniques: A Review",
+      "year": 2025,
+      "link": "https://doi.org/10.29304/jqcsm.2025.17.42538"
+    },
+    "P23": {
+      "title": "Efficient Diffusion Model for Image Restoration by Residual Shifting",
+      "year": 2024,
+      "link": "https://doi.org/10.1109/tpami.2024.3461721"
     },
     "P24": {
-      "title": "The Cartesian Grid Active Flux Method with Adaptive Mesh Refinement",
-      "year": 2023,
-      "link": "https://doi.org/10.1007/s10915-023-02106-8"
+      "title": "Spatial–Frequency Dual-Domain Feature Fusion Network for Low-Light Remote Sensing Image Enhancement",
+      "year": 2024,
+      "link": "https://doi.org/10.1109/tgrs.2024.3434416"
     },
     "P25": {
-      "title": "Comparison of Node-Centered and Cell-Centered Unstructured Finite-Volume Discretizations: Viscous Fluxes",
-      "year": 2010,
-      "link": "https://doi.org/10.2514/1.44940"
+      "title": "Leveraging Content and Context Cues for Low-Light Image Enhancement",
+      "year": 2025,
+      "link": "https://doi.org/10.1109/tmm.2025.3543047"
     },
     "P26": {
-      "title": "Continuous adjoint based error estimation and r-refinement for the active-flux method",
-      "year": 2016,
-      "link": "https://doi.org/10.2514/6.2016-0832"
+      "title": "Underwater Image Processing: State of the Art of Restoration and Image Enhancement Methods",
+      "year": 2010,
+      "link": "https://doi.org/10.1155/2010/746052"
     },
     "P27": {
-      "title": "HVI-SMM Spatially-Adaptive Correction for Low-Light Image Enhancement",
-      "year": 2026,
-      "link": "https://doi.org/10.5281/zenodo.19706048"
+      "title": "Anatomically Constrained Neural Networks (ACNNs): Application to Cardiac Image Enhancement and Segmentation",
+      "year": 2017,
+      "link": "https://doi.org/10.1109/tmi.2017.2743464"
     },
     "P28": {
-      "title": "Target Image Mask Correction Based on Skeleton Divergence",
-      "year": 2019,
-      "link": "https://doi.org/10.3390/a12120251"
-    },
-    "P29": {
-      "title": "Leveraging Deep Statistics for Underwater Image Enhancement",
-      "year": 2021,
-      "link": "https://doi.org/10.1145/3489520"
-    },
-    "P30": {
       "title": "Deep Learning for Image Enhancement and Correction in Magnetic Resonance Imaging—State-of-the-Art and Challenges",
       "year": 2022,
       "link": "https://doi.org/10.1007/s10278-022-00721-9"
     },
-    "P33": {
-      "title": "Finite-Size Supercell Correction for Charged Defects at Surfaces and Interfaces",
-      "year": 2013,
-      "link": "https://doi.org/10.1103/physrevlett.110.095505"
+    "P29": {
+      "title": "Deep bilateral learning for real-time image enhancement",
+      "year": 2017,
+      "link": "https://doi.org/10.1145/3072959.3073592"
     },
-    "P34": {
-      "title": "Finite-Probe Total-Variation Certificates for Finite-Basis Drifting Models",
+    "P31": {
+      "title": "Underwater image enhancement using colour balancing and morphological residual processing through gamma correction",
       "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2608.01547"
+      "link": "https://doi.org/10.1038/s41598-025-33170-9"
+    },
+    "P33": {
+      "title": "Gauge Invariance and Degenerate Riemannian Metrics: An Extension on Surfaces of Revolution",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2612.21911"
     },
     "P35": {
-      "title": "Residuals of Metric Descent in Finite-Resolution Gravity",
-      "year": 2026,
-      "link": "https://doi.org/10.5281/zenodo.19828466"
+      "title": "Nonlocality of information in Euclidean matter-space with metric time invariance",
+      "year": 2025,
+      "link": "https://doi.org/10.1016/j.spaceh.2025.100046"
     },
     "P36": {
-      "title": "Hybrid Residual Correction of VMC Charmonium Masses with a Screened Funnel Interaction",
-      "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2607.01797"
+      "title": "Testing measurement invariance in longitudinal data with ordered-categorical measures.",
+      "year": 2017,
+      "link": "https://doi.org/10.1037/met0000075"
     },
     "P37": {
-      "title": "Residual correction for accelerating dual-time-stepping lattice Boltzmann methods",
+      "title": "Psh variation of singular Kähler-Einstein metrics and Invariance of plurigenera for smooth Kähler families",
       "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2609.39474"
+      "link": "https://doi.org/10.48550/arxiv.2610.07826"
     },
     "P38": {
-      "title": "Neutron star mergers as a probe of modifications of general relativity with finite-range scalar forces",
-      "year": 2018,
-      "link": "https://doi.org/10.1103/physrevd.97.064016"
+      "title": "Controllable Orthogonalization in Training DNNs",
+      "year": 2020,
+      "link": "https://doi.org/10.1109/cvpr42600.2020.00646"
+    },
+    "P39": {
+      "title": "Diagonal State Space Models Are Rational Dictionaries: Closed-Form Orthogonalization Removes Kernel-Bank Collapse",
+      "year": 2026,
+      "link": "https://doi.org/10.48550/arxiv.2612.21828"
+    },
+    "P40": {
+      "title": "Orthogonalized Fourier Polynomials for Signal Approximation and Transfer",
+      "year": 2021,
+      "link": "https://doi.org/10.1111/cgf.142645"
+    },
+    "P41": {
+      "title": "Multi-objective RGB-D fusion network for non-destructive strawberry trait assessment",
+      "year": 2025,
+      "link": "https://doi.org/10.3389/fpls.2025.1564301"
     },
     "P42": {
-      "title": "Numerical and experimental methods applied to human exposure to electromagnetic fields",
-      "year": 2013,
-      "link": "https://doi.org/10.6092/polito/porto/2506155"
+      "title": "ResiDual Transformer Alignment with Spectral Decomposition",
+      "year": 2025,
+      "link": "https://doi.org/10.48550/arxiv.2411.00246"
     },
     "P43": {
-      "title": "Optimizing numerical aperture and partial coherence to reduce proximity effect in deep-UV lithography",
-      "year": 1994,
-      "link": "https://doi.org/10.1117/12.175438"
+      "title": "Processing of Extremely High Resolution LiDAR and RGB Data: Outcome of the 2015 IEEE GRSS Data Fusion Contest—Part B: 3-D Contest",
+      "year": 2016,
+      "link": "https://doi.org/10.1109/jstars.2016.2581843"
     },
     "P44": {
-      "title": "Monitoring corrosion rates with ER-probes – a critical assessment based on experiments and numerical modelling",
-      "year": 2022,
-      "link": "https://doi.org/10.1080/1478422x.2022.2053036"
+      "title": "Color-Quality Invariance for Robust Medical Image Segmentation",
+      "year": 2025,
+      "link": "https://doi.org/10.1109/embc58623.2025.11253692"
     },
     "P45": {
-      "title": "Diamond magnetometer enhanced by ferrite flux concentrators",
-      "year": 2020,
-      "link": "https://doi.org/10.1103/physrevresearch.2.023394"
+      "title": "SAND-mask: An Enhanced Gradient Masking Strategy for the Discovery of Invariances in Domain Generalization",
+      "year": 2021,
+      "link": "https://doi.org/10.48550/arxiv.2106.02266"
     },
     "P46": {
-      "title": "ControlLight: Towards Controllable, Consistent, and Generalizable Low-Light Enhancement",
-      "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2605.25569"
-    },
-    "P47": {
-      "title": "Shedding light on processes that control particle export and flux attenuation in the twilight zone of the open ocean",
-      "year": 2009,
-      "link": "https://doi.org/10.4319/lo.2009.54.4.1210"
+      "title": "Invariances for Gaussian models",
+      "year": 2015,
+      "link": "https://doi.org/10.5451/unibas-006418985"
     },
     "P48": {
-      "title": "The influence of near-field fluxes on seasonal carbon dioxide enhancements: results from the Indianapolis Flux Experiment (INFLUX)",
-      "year": 2021,
-      "link": "https://doi.org/10.1186/s13021-020-00166-z"
+      "title": "Improving CNN Robustness to Color Shifts via Color Balancing and Spatial Dropout",
+      "year": 2025,
+      "link": "https://doi.org/10.54364/aaiml.2025.51205"
     },
     "P49": {
-      "title": "Enhanced nitrate fluxes and biological processes at a frontal zone in the southern California current system",
-      "year": 2012,
-      "link": "https://doi.org/10.1093/plankt/fbs006"
-    },
-    "P50": {
-      "title": "JWST Imaging of Edge-on Protoplanetary Disks. V. Flux Ratio Reversal and Disk-edge Structure in the Flying Saucer",
+      "title": "Enhancing Adversarial Robustness with Signed Distance Fields for Harmonizing Geometric Invariance and Texture",
       "year": 2026,
-      "link": "https://doi.org/10.3847/1538-4357/ae994f"
-    },
-    "P51": {
-      "title": "From Imitation to Refinement - Residual Rl for Precise Assembly",
-      "year": 2025,
-      "link": "https://doi.org/10.1109/icra55743.2025.11127442"
-    },
-    "P52": {
-      "title": "Residual Calibration via Local Feature-Space Refinement",
-      "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2610.30652"
-    },
-    "P53": {
-      "title": "Underwater Pipeline Semantic Segmentation via Appearance Augmentation and PGWR Residual Refinement",
-      "year": 2026,
-      "link": "https://doi.org/10.1109/isrimt72363.2026.11808610"
-    },
-    "P54": {
-      "title": "Selective Hypergraph Refinement for Frozen Graph Clustering",
-      "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2609.03265"
-    },
-    "P55": {
-      "title": "CFR-Net:Collaborative Feature Refinement Network for Medical Image Anomaly Detection",
-      "year": 2026,
-      "link": "https://doi.org/10.48550/arxiv.2607.11509"
-    },
-    "P56": {
-      "title": "DIR-Net: Deep Residual Polar Decoding Network Based on Information Refinement",
-      "year": 2022,
-      "link": "https://doi.org/10.3390/e24121809"
+      "link": "https://doi.org/10.48550/arxiv.2602.05175"
     }
   }
 }

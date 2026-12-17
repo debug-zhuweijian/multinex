@@ -1,24 +1,23 @@
 ---
 name: lowlight-prior-art
-description: 使用 DeepSeek Flash 和 OpenAlex 检索低光增强相关工作、追查相似方法、生成可复查的中文综述。
+description: 用 DeepSeek Flash 与 OpenAlex 核查单图低光增强中的调色偏移、亮度保持和投影约束。
 ---
 
-# 使用文献 Agent
+# 文献检索与复放
 
-在仓库根目录运行。联网检索会把研究问题和公开论文元数据发往 DeepSeek，使用调用者自己的 API 额度。
+从仓库根目录执行 `python agent/run.py --replay`。程序读取[检索记录](trace.json)和[模型的结构化回答](response.json)，将机器初稿写为 `results/agent/replay.md`，不调用网络。初稿保留模型使用的 P 编号，文末列出其对应的题名、年份和 DOI。[复核版综述](../related_work.md)另列原文核查和实验依据。
 
-## 复看已完成的检索
+## 重新检索
 
-运行 `python agent/run.py --replay`，从 [trace.json](trace.json) 和 [response.json](response.json) 重建 `results/agent/replay.md`。这个过程无需联网。对照[复核版综述](../related_work.md)，检查外领域引用和方法适用条件。
+1. 在 [run.py](run.py) 中定义 `TOPIC` 与首轮 `SEEDS`，写清输入、约束施加位置和对照。重点查找能否用更简单的方法得到同一结果。
+2. 运行 `python agent/run.py`。程序使用进程的 `DEEPSEEK_API_KEY`，也可以在交互式终端按隐藏提示输入。联网运行会把研究问题和公开文献资料交给 DeepSeek，使用调用者的 API 额度。
+3. [search.py](search.py) 先查 OpenAlex 题名，缺少可读摘要时扩大检索。Flash 阅读候选摘要，指出证据缺口并返回英文查询词。程序过滤重复词，执行至多两轮补查，再要求模型按证据编号撰写初稿。
+4. 在 `results/agent/` 检查 `evidence.json` 的摘要、`trace.json` 的检索词与来源和 `response.json` 的原始回答。检查 `related_work.md` 的引用是否支持相邻主张，再查正式论文和源码。
 
-## 发起一次新检索
+## 复核要点
 
-1. 阅读 [run.py](run.py) 中的 `TOPIC` 和 `SEEDS`，让问题对应待比较的源码及所需反例。
-2. 在本机为当前进程设置 `DEEPSEEK_API_KEY`，或启动后在隐藏提示处输入密钥。运行 `python agent/run.py`。
-3. 程序通过 [search.py](search.py) 查询 OpenAlex。每轮把摘要和已查主题交给 DeepSeek Flash，模型返回证据缺口和追加检索词。最多补查两轮，再由模型撰写中文综述。引用编号必须来自实际返回的论文记录。
-4. 查看 `results/agent/related_work.md`、`trace.json`、`response.json` 和 `evidence.json`。核实最接近的工作是否使用相同输入、特征、约束和任务。遇到仅凭摘要推断实现细节的句子，查原文后改为有依据的表述。
-5. 将技术判断与 [GPU 实验](../report.md) 分开核对。逐像素入流与出流相抵给出的是裁剪前的全图通道和约束；它对画质的作用要通过无约束、全局去均值和单探针对照判断。
+- 比较实际测量算子的零空间与模型输出张成的调色子空间；区分输入曲线、输出校正和参考图扰动。
+- 对同一工作的预印本、会议版、期刊扩展和配套代码分别标记，避免把相同结果当作多份独立证据。
+- 检验均方误差差值是否保持时，明确扰动基于预测图还是参考图。画质变化需另看原始配对测试，不能由不变性直接推出。
 
-## 单独使用检索工具
-
-`python agent/search.py "low light enhancement"` 只检索文献；它不调用语言模型。`python agent/search.py --assess course/metrics.csv` 可复算早期 Nano 预实验的筛选表。
+单独运行 `python agent/search.py "low light enhancement"` 可只做题名和摘要检索，不调用语言模型。
