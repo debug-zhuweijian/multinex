@@ -1,4 +1,4 @@
-"""Run Multinex-Nano on one RGB image, retaining the raw enhancement delta."""
+"""Enhance a single RGB image with Nano or a fitted full-size tone correction."""
 import argparse
 import importlib.util
 from pathlib import Path
@@ -66,18 +66,40 @@ def uint8(image):
     return (image.clip(0, 1) * 255 + 0.5).astype(np.uint8)
 
 
+@torch.inference_mode()
+def apply_tone(image, dataset):
+    from tone import ToneHead, tone_features
+    path = ROOT / "results" / dataset / "quadratic.pt"
+    if not path.exists():
+        raise FileNotFoundError(f"Train the correction first: python train_gpu.py tone --dataset {dataset}")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = load_model(f"Multinex_LOL-v2-{dataset}").to(device)
+    head = ToneHead()
+    head.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+    head = head.eval().to(device)
+    x = torch.tensor(image, device=device).float().permute(2, 0, 1)[None] / 255
+    base = model(x).clamp(0, 1)
+    corrected = head(*tone_features(x, base))
+    return [(k, v[0].permute(1, 2, 0).cpu().numpy())
+            for k, v in (("frozen", base), ("quadratic", corrected))]
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Multinex-Nano CPU inference")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
+    parser.add_argument("--tone", choices=("real", "synthetic"), help="Use the corresponding trained head")
     parser.add_argument("--out", type=Path, default=ROOT / "results")
     args = parser.parse_args()
     torch.set_num_threads(4)
     with Image.open(args.image) as image:
         rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
-    x, raw, delta, steps = predict(load_nano(), rgb)
-    step = steps["guard"]
+    if args.tone:
+        results = apply_tone(rgb, args.tone)
+    else:
+        x, raw, delta, steps = predict(load_nano(), rgb)
+        results = [("nano", raw), ("guard", x + steps["guard"][..., None] * delta)]
     args.out.mkdir(parents=True, exist_ok=True)
-    for label, result in [("nano", raw), ("guard", x + step[..., None] * delta)]:
+    for label, result in results:
         path = args.out / f"{args.image.stem}_{label}.png"
         Image.fromarray(uint8(result)).save(path)
         print(path)
