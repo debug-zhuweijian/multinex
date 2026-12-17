@@ -1,16 +1,18 @@
-# Multinex 低光增强：曝光响应与局部通量校正
+# Multinex：参考调色偏移下的低光图像增强
 
-**[课程报告 · report.md](report.md)**　｜　[Agent 相关进展综述](related_work.md)　｜　[Agent 程序](agent/run.py)　｜　[检索与调用记录](agent/trace.json)
+**[课程报告 · report.md](report.md)**　｜　[相关进展综述](related_work.md)　｜　[文献 Agent](agent/)　｜　[逐图评分与 GPU 记录](course/tone/)
 
-![实拍篮球场和雕像，依次为输入、原始 Multinex、自由残差、局部通量和正常曝光参考](course/real_scene.png)
+在固定的低光输入上，换一种参考图调色方式，有时就能改变两种算法的优劣排序。本项目以 CVPR 2026 的 Multinex 为基准，将常数、线性增益和二次曲线从学习到的残差中消去，并推导参考图中间调变化时，前后两种预测的均方误差差值可以落在哪个区间。
 
-篮球场的地板已经够亮，雕像的脸还藏在阴影里。让卷积头自由调亮，第一张失去层次，第二张却更接近参考图。本项目冻结 CVPR 2026 的 Multinex，从同一张照片的三档输入提取响应差分，训练一个 14,628 参数的卷积头，在相距 1 或 4 像素的位置间转移 RGB 数值。
+![LOL-v2 实拍对照：输入、原模型、直接校正、二次投影、参考图](course/tone/cases.png)
 
-在 RTX 3080 上使用 LOL-v2 的 1,789 对图像训练、验证和测试。相比全局去均值，局部通量将 32×32 窗口的平均漂移幅度减少约九成。相对原始模型，[实拍测试](course/real_eval.csv)平均 PSNR 下降 **0.162 dB**，[合成测试](course/syn_eval.csv)提高 **0.091 dB**。报告给出两组的配对区间、失败案例、公式与源码行号、Conda 安装命令和 GPU 终端截图。
+方括号是改变参考图调色后的误差增益区间。直接校正大幅提亮了雕像，却使篮球场偏亮；两张图片的区间都跨越了零。二次投影在这两幅样例中仅小幅改善，但该改善在设定的整个调色范围内保持为正。
 
-- [复现实验](report.md)：准备 LOL-v2 后，依次运行 `python exposures.py --dataset real`、`python train_gpu.py transport --dataset real` 和 `python benchmark_gpu.py --dataset real`。替换为 `synthetic` 可运行合成组。
-- [复看文献 Agent](agent/SKILL.md)：`python agent/run.py --replay` 离线重建 DeepSeek Flash 的综述初稿；`python agent/run.py` 使用自己的 API 额度发起新检索。
-- 只复算表格时，`python diagnose.py --published` 使用仓库中的逐图数据，无需下载图像或训练。
+**主要发现。** 一次主干推理加 13,107 个可训练参数。在三次独立训练中，二次投影使 LOL-v2 实拍组相对原模型的平均 PSNR 提高 0.032 dB，SSIM 下降 0.0014。与仅去均值相比，归一化调色敏感度由 0.143 降至 0.011。MILL 两种相机上的对照表明，亮度秩能改善步长分配，但固定半步的平均 PSNR 更高。
+
+- **复算数据**：`python tone_summary.py` 读取仓库内的 359 幅低光测试输入对应的评分，不需要模型权重或图像。
+- **运行实验**：[报告附录 B](report.md)包含 Conda 环境、LOL-v2 和 MILL 数据准备、训练、整组测试以及单图推理命令。
+- **复放文献检索**：`python agent/run.py --replay` 离线还原 DeepSeek Flash 的初稿。[检索记录](agent/trace.json)列出两轮模型补查的查询词和文献来源。
 
 ---
 

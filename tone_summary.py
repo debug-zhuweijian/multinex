@@ -56,11 +56,17 @@ def prepare_inputs():
                         writer.writerow([dataset, key, rgb(x).mean() / 255])
 
 
-def reduce_runs(dataset, source=FILES):
+def scores_path(dataset, seed, local):
+    if local:
+        return ROOT / "results" / dataset / f"tone_test_{seed}.csv"
+    return FILES / f"{dataset}_{seed}.csv"
+
+
+def reduce_runs(dataset, local=False):
     """Return per-unit means. Seeds are repeated fits, not independent observations."""
     images = {}
     for seed in SEEDS:
-        with (source / f"{dataset}_{seed}.csv").open(newline="") as stream:
+        with scores_path(dataset, seed, local).open(newline="") as stream:
             for row in csv.DictReader(stream):
                 psnr, ssim, gain, radius, align, rms = (
                     float(row[k]) for k in ("psnr_db", "ssim", "mse_gain", "radius", "alignment", "rms"))
@@ -85,7 +91,7 @@ def reduce_runs(dataset, source=FILES):
     return np.array([np.mean(rows, axis=0) for rows in units.values()])
 
 
-def rank_effects(dataset):
+def rank_effects(dataset, local=False):
     """Recompute PSNR for any scalar step from the measured sufficient statistics.
 
     Columns: unscaled, constant 1/2, input rank, all within-scene permutations in expectation.
@@ -98,7 +104,7 @@ def rank_effects(dataset):
                  for r in csv.DictReader(f) if r["set"] == dataset}
     per_seed = []
     for seed in SEEDS:
-        with (FILES / f"{dataset}_{seed}.csv").open(newline="") as f:
+        with scores_path(dataset, seed, local).open(newline="") as f:
             rows = list(csv.DictReader(f))
         base = {r["id"]: 10 ** (-float(r["psnr_db"]) / 10) for r in rows if r["method"] == "frozen"}
         cases = [r for r in rows if r["method"] == "quadratic"]
@@ -119,8 +125,8 @@ def rank_effects(dataset):
     return cases, alpha, np.mean(per_seed, axis=0)
 
 
-def summarize(dataset):
-    data = reduce_runs(dataset)
+def summarize(dataset, local=False):
+    data = reduce_runs(dataset, local)
     n = len(data)
     take = np.random.default_rng(2026).integers(n, size=(10000, n))
     print(f"\n{dataset} | {n} units | PSNR, SSIM, dPSNR [95%], gain x1e4, radius x1e4,"
@@ -137,7 +143,7 @@ def summarize(dataset):
             diff = data[:, -1, col] - data[:, METHODS.index(control), col]
             ci = np.quantile(diff[take].mean(1), (0.025, 0.975))
             print(f"quadratic - {control} | {criterion} {diff.mean():+.5f} {ci.round(5)}")
-    cases, _, effects = rank_effects(dataset)
+    cases, _, effects = rank_effects(dataset, local)
     scenes = np.array([r["scene"] for r in cases])
     by_scene = np.stack([effects[scenes == sid].mean(0) for sid in dict.fromkeys(scenes)])
     improvements = np.column_stack((by_scene, by_scene[:, 2] - by_scene[:, 3]))
@@ -148,12 +154,15 @@ def summarize(dataset):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--audit", action="store_true", help="Recompute split means from LOL-v2 PNGs")
-    if parser.parse_args().audit:
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--audit", action="store_true", help="Recompute the input and split tables from PNGs")
+    mode.add_argument("--local", action="store_true", help="Use newly evaluated runs in results/")
+    args = parser.parse_args()
+    if args.audit:
         audit()
         prepare_inputs()
         read_split(ROOT / "results" / "split_means.csv")
     else:
         read_split(FILES / "split_means.csv")
         for name in ("real", "synthetic", "mill", "phone"):
-            summarize(name)
+            summarize(name, args.local)

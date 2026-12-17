@@ -80,7 +80,7 @@ def apply_tone(image, dataset, ranked=False):
     x = torch.tensor(image, device=device).float().permute(2, 0, 1)[None] / 255
     base = model(x).clamp(0, 1)
     corrected = head(*tone_features(x, base))
-    predictions = [("frozen", base), ("quadratic", corrected)]
+    predictions = [("frozen", base), ("quadratic", corrected), ("half", (base + corrected) / 2)]
     if ranked:
         weight = rank_weight(image.mean() / 255, dataset)
         predictions.append(("rank", base + weight * (corrected - base)))
